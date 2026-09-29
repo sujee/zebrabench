@@ -1,4 +1,4 @@
-const ZEBRA_BENCH_VERSION = 19;
+const ZEBRA_BENCH_VERSION = 20;
 
 const appVersionElement = document.querySelector("#app-version");
 if (appVersionElement) {
