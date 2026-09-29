@@ -17,7 +17,7 @@ The Needle Test sizes each document at a fill percent of the model's advertised 
 ## Local testing
 
 ```bash
-cd llm-quick-bench
+cd zebrabench
 python3 -m http.server 8000
 ```
 

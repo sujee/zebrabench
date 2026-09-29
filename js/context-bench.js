@@ -361,7 +361,7 @@ function createContextBenchmark({
       );
     } catch (error) {
       orchestrationFailed = true;
-      console.error(`[LLM Quick Bench] ${logName} orchestration failed.`, error);
+      console.error(`[${APP_NAME}] ${logName} orchestration failed.`, error);
       setStatus(error.message || `${logName} stopped unexpectedly.`, true);
     } finally {
       const wasAborted = abortController?.signal.aborted ?? false;
@@ -1120,7 +1120,7 @@ function createContextBenchmark({
     try {
       requestUrl = buildChatCompletionsUrl(endpointValue);
     } catch (error) {
-      console.warn(`[LLM Quick Bench] ${logName} request preview failed.`, error);
+      console.warn(`[${APP_NAME}] ${logName} request preview failed.`, error);
       dom.templateCode.textContent = "Enter a valid API endpoint to preview the benchmark request.";
       return;
     }

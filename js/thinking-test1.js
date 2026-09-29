@@ -13,7 +13,7 @@
 
 const MAX_THINKING_ROWS = 200;
 
-const thinkingColumnPreferenceKey = "llm-quick-bench:thinking-columns:v6";
+const thinkingColumnPreferenceKey = "zebrabench:thinking-columns:v6";
 const defaultThinkingColumns = [
   "modelId",
   "status",
@@ -199,7 +199,7 @@ thinkingForm.addEventListener("submit", async (event) => {
     );
   } catch (error) {
     orchestrationFailed = true;
-    console.error("[LLM Quick Bench] Thinking Test 1 orchestration failed.", error);
+    console.error(`[${APP_NAME}] Thinking Test 1 orchestration failed.`, error);
     setThinkingStatus(error.message || "Thinking Test 1 stopped unexpectedly.", true);
   } finally {
     const wasAborted = thinkingAbortController?.signal.aborted ?? false;

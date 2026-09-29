@@ -118,9 +118,9 @@ const needleBenchmark = createContextBenchmark({
     templateInputs: [needleFillInput, needlePositionsInput, needleTemperatureInput],
     rowShapeInputs: [needleFillInput, needlePositionsInput],
   },
-  columnPreferenceKey: "llm-quick-bench:needle-columns:v2",
+  columnPreferenceKey: "zebrabench:needle-columns:v2",
   renderMatrix: true,
-  matrixPreferenceKey: "llm-quick-bench:needle-matrix-columns:v1",
+  matrixPreferenceKey: "zebrabench:needle-matrix-columns:v1",
   // Documents fill most of each model's context window, so one click can send
   // millions of tokens: confirm the planned volume and estimated input cost
   // before the run starts. The Prefill Test runs without a confirmation.

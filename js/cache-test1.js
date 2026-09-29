@@ -76,7 +76,7 @@ let cacheStartedAtMs = null;
 let cacheStopClock = null;
 let cacheSampleCapturePending = false;
 
-const cacheColumnPreferenceKey = "llm-quick-bench:cache-columns:v1";
+const cacheColumnPreferenceKey = "zebrabench:cache-columns:v1";
 const defaultCacheColumns = [
   "modelId",
   "status",
@@ -377,7 +377,7 @@ cacheForm.addEventListener("submit", async (event) => {
     );
   } catch (error) {
     orchestrationFailed = true;
-    console.error("[LLM Quick Bench] Cache Test orchestration failed.", error);
+    console.error(`[${APP_NAME}] Cache Test orchestration failed.`, error);
     setCacheStatus(error.message || "Cache Test stopped unexpectedly.", true);
   } finally {
     const wasAborted = cacheAbortController?.signal.aborted ?? false;
@@ -468,7 +468,7 @@ async function benchmarkCacheModel(result, config, signal, connection, runSeed, 
         result.runs.push({ index: requestIndex, variant: plan.variant.key, ...measurement });
       } catch (error) {
         if (signal.aborted) break;
-        console.error(`[LLM Quick Bench] Cache Test request ${label} failed for ${result.modelId}.`, error);
+        console.error(`[${APP_NAME}] Cache Test request ${label} failed for ${result.modelId}.`, error);
         result.errors.push({
           run: requestIndex,
           variant: plan.variant.key,
@@ -1312,7 +1312,7 @@ function renderCacheRequestTemplate() {
   try {
     requestUrl = buildChatCompletionsUrl(endpointValue);
   } catch (error) {
-    console.warn("[LLM Quick Bench] Cache Test request preview failed.", error);
+    console.warn(`[${APP_NAME}] Cache Test request preview failed.`, error);
     cacheTemplateCode.textContent = "Enter a valid API endpoint to preview the benchmark request.";
     return;
   }

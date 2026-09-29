@@ -772,7 +772,7 @@ test("Needle Test form defaults and configuration follow the bench conventions",
 
   // The needle test enables the accuracy matrix.
   assert.match(needleSource, /renderMatrix: true/);
-  assert.match(needleSource, /matrixPreferenceKey: "llm-quick-bench:needle-matrix-columns:v1"/);
+  assert.match(needleSource, /matrixPreferenceKey: "zebrabench:needle-matrix-columns:v1"/);
   assert.match(panel, /id="needle-matrix" class="table-frame"/);
   assert.match(panel, /id="export-needle-matrix-csv"/);
 });
@@ -831,8 +831,8 @@ test("both long-context tests render the shared column set through the engine", 
   assert.match(benchSource, /testTimeMs,\s*\n\s*testTimeStartedAtMs,/);
   // The default column set changed (Status moved into the default view), so
   // stored v1 column preferences are retired in favor of the new defaults.
-  assert.match(needleSource, /columnPreferenceKey: "llm-quick-bench:needle-columns:v2"/);
-  assert.match(prefillSource, /columnPreferenceKey: "llm-quick-bench:prefill-columns:v2"/);
+  assert.match(needleSource, /columnPreferenceKey: "zebrabench:needle-columns:v2"/);
+  assert.match(prefillSource, /columnPreferenceKey: "zebrabench:prefill-columns:v2"/);
   // The needle position cell shows the percent and the approximate token
   // depth inside the document; unsizable models keep the bare percent.
   assert.match(engineSource, /contextNeedleTokenDepth\(view\.inputTokens, view\.positionPercent\)/);

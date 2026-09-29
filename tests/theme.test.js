@@ -18,7 +18,7 @@ function runThemeScript(savedTheme = null) {
       listeners[type] = listener;
     },
   };
-  const stored = new Map(savedTheme ? [["llm-quick-bench-theme", savedTheme]] : []);
+  const stored = new Map(savedTheme ? [["zebrabench-theme", savedTheme]] : []);
   const documentElement = { dataset: { theme: "light" }, style: {} };
   const context = vm.createContext({
     document: {
@@ -54,7 +54,7 @@ test("theme toggle restores dark mode and persists its next selection", () => {
 
   state.listeners.click();
   assert.equal(state.documentElement.dataset.theme, "light");
-  assert.equal(state.stored.get("llm-quick-bench-theme"), "light");
+  assert.equal(state.stored.get("zebrabench-theme"), "light");
 });
 
 test("theme toggle ignores an invalid saved preference", () => {

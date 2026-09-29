@@ -507,7 +507,7 @@ test("column picker supports plain non-sortable headers (Cache Test regression)"
   const table = utils.createBenchmarkTable({
     headers,
     columnAttr: "cacheColumn",
-    preferenceKey: "llm-quick-bench:test-plain-headers",
+    preferenceKey: "zebrabench:test-plain-headers",
     defaultColumns: ["alpha", "beta"],
     initialSortKey: "alpha",
     pickerContainer: container,

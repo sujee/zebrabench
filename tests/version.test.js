@@ -14,7 +14,7 @@ test("application version is a positive integer and renders in the header", () =
       querySelector: (selector) => (selector === "#app-version" ? versionElement : null),
     },
   });
-  vm.runInContext(`${source}\nthis.__version = LLM_QUICK_BENCH_VERSION;`, context);
+  vm.runInContext(`${source}\nthis.__version = ZEBRA_BENCH_VERSION;`, context);
 
   assert.equal(Number.isInteger(context.__version), true);
   assert.ok(context.__version > 0);
@@ -36,10 +36,10 @@ test("GitHub badge is local and does not depend on Shields", () => {
   assert.match(badge, /aria-label="GitHub"/);
 });
 
-test("GitHub badge links to the llm-quick-bench repository", () => {
+test("GitHub badge links to the zebrabench repository", () => {
   const html = fs.readFileSync(path.join(projectRoot, "index.html"), "utf8");
 
-  assert.match(html, /class="github-badge-link" href="https:\/\/github\.com\/sujee\/llm-quick-bench" target="_blank" rel="noopener"/);
+  assert.match(html, /class="github-badge-link" href="https:\/\/github\.com\/sujee\/zebrabench" target="_blank" rel="noopener"/);
   assert.doesNotMatch(html, /practical-llm-evals/);
 });
 
@@ -47,6 +47,35 @@ test("header credits sujee.dev with a secure external link", () => {
   const html = fs.readFileSync(path.join(projectRoot, "index.html"), "utf8");
 
   assert.match(html, /class="author-credit">by <a href="https:\/\/sujee\.dev\/" target="_blank" rel="noopener">sujee\.dev<\/a>/);
+});
+
+test("the browser title and header carry the zebra emoji", () => {
+  const html = fs.readFileSync(path.join(projectRoot, "index.html"), "utf8");
+
+  assert.match(html, /<title>🦓 Zebra Bench — LLM benchmarks in your browser<\/title>/);
+  assert.match(html, /<h1>🦓 Zebra Bench<\/h1>/);
+  assert.match(html, /class="hero-tagline">Benchmark LLM inference endpoints right in your browser\.<\/p>/);
+});
+
+test("the brand name is defined once in bench-utils and reused across scripts", () => {
+  const jsDir = path.join(projectRoot, "js");
+  const sources = fs
+    .readdirSync(jsDir)
+    .filter((name) => name.endsWith(".js"))
+    .map((name) => [name, fs.readFileSync(path.join(jsDir, name), "utf8")]);
+
+  const benchUtils = sources.find(([name]) => name === "bench-utils.js")[1];
+  assert.match(benchUtils, /^const APP_NAME = "Zebra Bench";$/m);
+
+  for (const [name, source] of sources) {
+    // No script should hard-code the bracketed runtime label; the console
+    // prefixes must reference the shared constant instead.
+    assert.doesNotMatch(source, /\[Zebra Bench\]/, `${name} hard-codes the brand label`);
+  }
+  assert.ok(
+    sources.some(([, source]) => /\[\$\{APP_NAME\}\]/.test(source)),
+    "expected at least one script to use the APP_NAME constant",
+  );
 });
 
 test("repository instructions reserve version bumps for approved main-only publishing", () => {

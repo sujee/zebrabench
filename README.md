@@ -1,17 +1,20 @@
-# LLM Quick Bench
+# 🦓 Zebra Bench
+
+*Benchmark LLM inference endpoints right in your browser.*
 
 ## What is it?
 
-A quick and easy browser-based tool for benchmarking LLM inference endpoints. No spinning up VMs, setting up Python environments, or installing packages.
+**Quick, real-time LLM endpoint benchmarks from your browser.**  
+No spinning up VMs, setting up Python environments, or installing packages.
 
 It measures response speed, token throughput, latency, accuracy, token usage, and estimated cost. Results can be exported as CSV or JSON.
 
-> **Note:** This is designed to be a quick benchmark—hence the name. It is not intended to replace comprehensive benchmarking tools.
+> **Note:** This is designed to be a quick benchmark. It is not intended to replace comprehensive benchmarking tools.
 
 ## Try it!
 
 
-[![Try LLM Quick Bench live](https://img.shields.io/badge/TRY_IT_LIVE-Launch_LLM_Quick_Bench-6c5ce7?style=for-the-badge)](https://sujee.github.io/llm-quick-bench/)
+[![Try Zebra Bench live](https://img.shields.io/badge/TRY_IT_LIVE-Launch_Zebra_Bench-6c5ce7?style=for-the-badge)](https://sujee.github.io/zebrabench/)
 
 Enter your endpoint URL and API key, load the available models, select the models you want to compare, and run a benchmark.
 

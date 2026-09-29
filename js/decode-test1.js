@@ -102,7 +102,7 @@ const decodeColumns = [
   { key: "reasoningStatus", label: "Reasoning" },
 ];
 
-const decodeColumnPreferenceKey = "llm-quick-bench:decode-columns:v1";
+const decodeColumnPreferenceKey = "zebrabench:decode-columns:v1";
 const defaultDecodeColumns = decodeColumns.map((column) => column.key);
 
 // Leaderboard pivot (one row per model, one column per output length). The
@@ -127,7 +127,7 @@ function rebuildDecodeMatrixTable(lengths) {
   decodeMatrixTable = createBenchmarkTable({
     columns: decodeMatrixColumns,
     columnAttr: "decodeMatrixColumn",
-    preferenceKey: "llm-quick-bench:decode-matrix-columns:v1",
+    preferenceKey: "zebrabench:decode-matrix-columns:v1",
     initialSortKey: `tps${lengths[lengths.length - 1]}`,
     initialSortDirection: "descending",
     onSort: renderDecodeMatrix,
@@ -279,7 +279,7 @@ decodeForm.addEventListener("submit", async (event) => {
     );
   } catch (error) {
     orchestrationFailed = true;
-    console.error("[LLM Quick Bench] Decode Test orchestration failed.", error);
+    console.error(`[${APP_NAME}] Decode Test orchestration failed.`, error);
     setDecodeStatus(error.message || "Decode Test stopped unexpectedly.", true);
   } finally {
     const wasAborted = decodeAbortController?.signal.aborted ?? false;
@@ -1035,7 +1035,7 @@ function renderDecodeRequestTemplate() {
   try {
     requestUrl = buildChatCompletionsUrl(endpointValue);
   } catch (error) {
-    console.warn("[LLM Quick Bench] Decode Test request preview failed.", error);
+    console.warn(`[${APP_NAME}] Decode Test request preview failed.`, error);
     decodeTemplateCode.textContent = "Enter a valid API endpoint to preview the benchmark request.";
     return;
   }

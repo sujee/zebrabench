@@ -1,4 +1,4 @@
-// LLM Quick Bench — Speed Test 1 (and the shared benchmark UI layer).
+// Zebra Bench — Speed Test 1 (and the shared benchmark UI layer).
 //
 // This single classic <script> (loaded with `defer`, after bench-utils.js,
 // presets.js, and model-loader.js, and before thinking-test1.js) owns two
@@ -66,7 +66,7 @@ const columns = [
   { key: "outputPrice", label: "Output / 1M" },
   { key: "blendedPrice", label: "Blended / 1M (3 in + 1 out)" },
 ];
-const modelColumnPreferenceKey = "llm-quick-bench:model-columns:v1";
+const modelColumnPreferenceKey = "zebrabench:model-columns:v1";
 const modelDataColumns = columns.filter((column) => column.key !== "selected");
 let visibleModelColumns = loadVisibleColumnSet(
   modelColumnPreferenceKey,
@@ -195,7 +195,7 @@ form.addEventListener("submit", async (event) => {
     // Print every model returned by the endpoint to the console, one per line,
     // marking any that were filtered out (embedding, non-text, or known
     // non-chat models) and why.
-    console.group(`[LLM Quick Bench] ${returnedModels.length} model(s) returned by /models`);
+    console.group(`[${APP_NAME}] ${returnedModels.length} model(s) returned by /models`);
     returnedModels.forEach((model, index) => {
       const id = model.id ?? model.model_id ?? model.name ?? "(no id)";
       const row = crossReferencedModels[index];
@@ -310,7 +310,7 @@ function isThinkingBenchmarkRunning() {
   } catch (error) {
     if (!_warnedAboutMissingThinkingScript && error instanceof ReferenceError) {
       _warnedAboutMissingThinkingScript = true;
-      console.warn("[LLM Quick Bench] thinking-test1.js failed to load; model selection locking against Thinking Test 1 is disabled.");
+      console.warn(`[${APP_NAME}] thinking-test1.js failed to load; model selection locking against Thinking Test 1 is disabled.`);
     }
     return false;
   }
@@ -326,7 +326,7 @@ function isSpeedBenchmarkRunning() {
   } catch (error) {
     if (!_warnedAboutMissingSpeedScript && error instanceof ReferenceError) {
       _warnedAboutMissingSpeedScript = true;
-      console.warn("[LLM Quick Bench] speed-test1.js failed to load; model selection locking against Speed Test 1 is disabled.");
+      console.warn(`[${APP_NAME}] speed-test1.js failed to load; model selection locking against Speed Test 1 is disabled.`);
     }
     return false;
   }
@@ -695,7 +695,7 @@ const speedColumns = [
   { key: "totalTokens", label: "Tokens" },
   { key: "cost", label: "Cost" },
 ];
-const speedColumnPreferenceKey = "llm-quick-bench:speed-columns:v4";
+const speedColumnPreferenceKey = "zebrabench:speed-columns:v4";
 const defaultSpeedColumns = [
   "modelId",
   "status",
@@ -828,7 +828,7 @@ speedForm.addEventListener("submit", async (event) => {
     );
   } catch (error) {
     orchestrationFailed = true;
-    console.error("[LLM Quick Bench] Speed Test 1 orchestration failed.", error);
+    console.error(`[${APP_NAME}] Speed Test 1 orchestration failed.`, error);
     setSpeedStatus(error.message || "Speed Test 1 stopped unexpectedly.", true);
   } finally {
     const wasAborted = speedAbortController?.signal.aborted ?? false;
@@ -1105,7 +1105,7 @@ function renderSpeedRequestTemplate() {
   try {
     requestUrl = buildChatCompletionsUrl(endpointValue);
   } catch (error) {
-    console.warn("[LLM Quick Bench] Speed Test 1 request preview failed.", error);
+    console.warn(`[${APP_NAME}] Speed Test 1 request preview failed.`, error);
     speedTemplateCode.textContent = "Enter a valid API endpoint to preview the benchmark request.";
     return;
   }

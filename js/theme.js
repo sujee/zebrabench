@@ -1,5 +1,5 @@
 (() => {
-  const storageKey = "llm-quick-bench-theme";
+  const storageKey = "zebrabench-theme";
   const validThemes = new Set(["light", "dark"]);
   const root = document.documentElement;
   const themeToggle = document.querySelector("[data-theme-toggle]");

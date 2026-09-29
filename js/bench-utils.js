@@ -1,3 +1,7 @@
+// Brand name shown in console output. Defined here (the first script loaded) so
+// every other script shares a single source for the name.
+const APP_NAME = "Zebra Bench";
+
 class HttpError extends Error {
   constructor(statusCode, message) {
     super(message);
@@ -1923,7 +1927,7 @@ function renderBenchmarkSafely(render, context = "benchmark") {
     render();
     return true;
   } catch (error) {
-    console.error(`[LLM Quick Bench] ${context} rendering failed.`, error);
+    console.error(`[${APP_NAME}] ${context} rendering failed.`, error);
     return false;
   }
 }
@@ -2297,7 +2301,7 @@ async function runBenchmarkSequence(result, config, signal, runOnce, render) {
   } catch (error) {
     result.status = signal.aborted ? "cancelled" : "error";
     if (!signal.aborted) {
-      console.error(`[LLM Quick Bench] Benchmark warm-up failed for ${result.modelId}.`, error);
+      console.error(`[${APP_NAME}] Benchmark warm-up failed for ${result.modelId}.`, error);
       result.errors.push({ run: "warmup", message: error.message });
     }
     result.finishedAt = new Date().toISOString();
@@ -2316,7 +2320,7 @@ async function runBenchmarkSequence(result, config, signal, runOnce, render) {
     } catch (error) {
       if (signal.aborted) break;
       console.error(
-        `[LLM Quick Bench] Benchmark run ${runIndex + 1} failed for ${result.modelId}.`,
+        `[${APP_NAME}] Benchmark run ${runIndex + 1} failed for ${result.modelId}.`,
         error,
       );
       result.errors.push({ run: runIndex + 1, message: error.message });

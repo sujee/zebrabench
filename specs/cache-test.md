@@ -1,6 +1,6 @@
 # Cache Test Specification
 
-Reproducible specification for the Cache Test benchmark in LLM Quick Bench.
+Reproducible specification for the Cache Test benchmark in Zebra Bench.
 Everything an agent needs to re-implement or verify the test is described
 here. The shipped implementation lives in `js/cache-test1.js` with shared
 helpers in `js/bench-utils.js`; this document is the source of truth for the
@@ -342,7 +342,7 @@ Columns (key → meaning):
 Default visible columns: `modelId, status, payloadTokens, promptTokensP50,
 coldTtftMs, warmTtftP50, ttftReductionPct, warmCachedTokensP50, cacheHitPct,
 costSavingsPct, testTimeMs`. Everything else is in the column
-picker; preferences persist under `llm-quick-bench:cache-columns:v1`.
+picker; preferences persist under `zebrabench:cache-columns:v1`.
 
 Summary cards: Run time · Best TTFT reduction (max across rows) ·
 Total tokens (all requests) · Estimated cost (actual input cost with cache

@@ -88,7 +88,7 @@ createContextBenchmark({
     templateInputs: [prefillSizesInput, prefillPositionInput, prefillTemperatureInput],
     rowShapeInputs: [prefillSizesInput],
   },
-  columnPreferenceKey: "llm-quick-bench:prefill-columns:v2",
+  columnPreferenceKey: "zebrabench:prefill-columns:v2",
   getConfig: getPrefillConfig,
   getTemplateConfig: getPrefillConfig,
   methodology: (config) => ({

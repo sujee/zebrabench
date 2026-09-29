@@ -1,6 +1,6 @@
-const LLM_QUICK_BENCH_VERSION = 19;
+const ZEBRA_BENCH_VERSION = 19;
 
 const appVersionElement = document.querySelector("#app-version");
 if (appVersionElement) {
-  appVersionElement.textContent = `v${LLM_QUICK_BENCH_VERSION}`;
+  appVersionElement.textContent = `v${ZEBRA_BENCH_VERSION}`;
 }
