@@ -1,4 +1,4 @@
-# 🦓 Zebra Bench
+# 🦓 ZebraBench
 
 *Benchmark LLM inference endpoints right in your browser.*
 
@@ -14,7 +14,7 @@ It measures response speed, token throughput, latency, accuracy, token usage, an
 ## Try it!
 
 
-[![Try Zebra Bench live](https://img.shields.io/badge/TRY_IT_LIVE-Launch_Zebra_Bench-6c5ce7?style=for-the-badge)](https://sujee.github.io/zebrabench/)
+[![Try ZebraBench live](https://img.shields.io/badge/TRY_IT_LIVE-Launch_ZebraBench-6c5ce7?style=for-the-badge)](https://sujee.github.io/zebrabench/)
 
 Enter your endpoint URL and API key, load the available models, select the models you want to compare, and run a benchmark.
 

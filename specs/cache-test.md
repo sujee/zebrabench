@@ -1,6 +1,6 @@
 # Cache Test Specification
 
-Reproducible specification for the Cache Test benchmark in Zebra Bench.
+Reproducible specification for the Cache Test benchmark in ZebraBench.
 Everything an agent needs to re-implement or verify the test is described
 here. The shipped implementation lives in `js/cache-test1.js` with shared
 helpers in `js/bench-utils.js`; this document is the source of truth for the

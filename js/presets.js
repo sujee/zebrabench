@@ -1,4 +1,4 @@
-// Zebra Bench — shared endpoint presets and provider request defaults.
+// ZebraBench — shared endpoint presets and provider request defaults.
 //
 // Pure provider configuration data plus a tiny registry so the benchmark tests
 // can reset their option controls from provider-specific defaults. Loaded

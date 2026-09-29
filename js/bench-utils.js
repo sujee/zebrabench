@@ -1,6 +1,6 @@
 // Brand name shown in console output. Defined here (the first script loaded) so
 // every other script shares a single source for the name.
-const APP_NAME = "Zebra Bench";
+const APP_NAME = "ZebraBench";
 
 class HttpError extends Error {
   constructor(statusCode, message) {

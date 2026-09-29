@@ -1,4 +1,4 @@
-// Zebra Bench — shared model loading pipeline.
+// ZebraBench — shared model loading pipeline.
 //
 // Turns a provider /models response into enriched model rows: the /models URL
 // builder, the provider fetch with error mapping and shape validation, the

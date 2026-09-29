@@ -1,4 +1,4 @@
-// Zebra Bench — Speed Test 1 (and the shared benchmark UI layer).
+// ZebraBench — Speed Test 1 (and the shared benchmark UI layer).
 //
 // This single classic <script> (loaded with `defer`, after bench-utils.js,
 // presets.js, and model-loader.js, and before thinking-test1.js) owns two

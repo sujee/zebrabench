@@ -52,8 +52,8 @@ test("header credits sujee.dev with a secure external link", () => {
 test("the browser title and header carry the zebra emoji", () => {
   const html = fs.readFileSync(path.join(projectRoot, "index.html"), "utf8");
 
-  assert.match(html, /<title>🦓 Zebra Bench — LLM benchmarks in your browser<\/title>/);
-  assert.match(html, /<h1>🦓 Zebra Bench<\/h1>/);
+  assert.match(html, /<title>🦓 ZebraBench — LLM benchmarks in your browser<\/title>/);
+  assert.match(html, /<h1>🦓 ZebraBench<\/h1>/);
   assert.match(html, /class="hero-tagline">Benchmark LLM inference endpoints right in your browser\.<\/p>/);
 });
 
@@ -65,12 +65,12 @@ test("the brand name is defined once in bench-utils and reused across scripts", 
     .map((name) => [name, fs.readFileSync(path.join(jsDir, name), "utf8")]);
 
   const benchUtils = sources.find(([name]) => name === "bench-utils.js")[1];
-  assert.match(benchUtils, /^const APP_NAME = "Zebra Bench";$/m);
+  assert.match(benchUtils, /^const APP_NAME = "ZebraBench";$/m);
 
   for (const [name, source] of sources) {
     // No script should hard-code the bracketed runtime label; the console
     // prefixes must reference the shared constant instead.
-    assert.doesNotMatch(source, /\[Zebra Bench\]/, `${name} hard-codes the brand label`);
+    assert.doesNotMatch(source, /\[ZebraBench\]/, `${name} hard-codes the brand label`);
   }
   assert.ok(
     sources.some(([, source]) => /\[\$\{APP_NAME\}\]/.test(source)),
