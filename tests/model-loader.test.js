@@ -1078,3 +1078,45 @@ test("the shipped catalog resolves real provider model ids and slugs", () => {
   assert.ok(pro, "deepseek-v4-pro-0424 should resolve from the shipped catalog");
   assert.equal(pro.name, "DeepSeek-V4-Pro");
 });
+
+test("the shipped catalog resolves IFM K2 Horizon and Jais 3 ids", () => {
+  const loader = loadModelLoader();
+  const entries = JSON.parse(fs.readFileSync(path.join(projectRoot, "data", "models-generic.json"), "utf8"));
+  const index = loader.buildModelReference(entries);
+
+  // IFM is not a provider in this app, so its models live in the shared catalog;
+  // they resolve when any provider (for example a third party serving them)
+  // returns these ids.
+  assert.equal(loader.providerCatalogFile("ifm"), null);
+
+  const flagship = loader.findModelReference("IFM/K2-Horizon-375B-A23B", index);
+  assert.equal(flagship.name, "K2 Horizon 375B-A23B");
+  assert.equal(flagship.aaIndex, 31);
+  assert.equal(flagship.releaseDate, "2026-09-03");
+  assert.equal(flagship.contextWindow, 512 * 1024);
+  assert.equal(flagship.paramCount, 375 * 1_000_000_000);
+  assert.equal(flagship.type, "text2text");
+
+  const arabic = loader.findModelReference("IFM/Jais-3-MoVA-36B-A4B", index);
+  assert.equal(arabic.name, "Jais 3 MoVA 36B-A4B");
+  assert.equal(arabic.contextWindow, 512 * 1024);
+
+  // The 0.9B pair is the short-context exception in both families.
+  assert.equal(loader.findModelReference("IFM/K2-Horizon-0.9B", index).contextWindow, 128 * 1024);
+  assert.equal(loader.findModelReference("IFM/Jais-3-0.9B", index).contextWindow, 128 * 1024);
+
+  // Harness ids and the Hugging Face repository id both resolve.
+  assert.equal(loader.findModelReference("K2-Horizon-7B", index).name, "K2 Horizon 7B");
+  assert.equal(loader.findModelReference("k2-horizon-3-7b", index).name, "K2 Horizon 3.7B");
+  assert.equal(loader.findModelReference("inception42/Jais-3-32B", index).name, "Jais 3 32B");
+
+  // Jais ASR is a speech endpoint, so its catalog type marks it non-chat.
+  const asr = loader.findModelReference("IFM/Jais-ASR", index);
+  assert.equal(asr.type, "audio");
+  assert.equal(loader.isNonChatModel({ id: "IFM/Jais-ASR" }, asr), true);
+
+  // The chat models pass the text-in/text-out gate.
+  const row = loader.toTableRow({ id: "IFM/K2-Horizon-375B-A23B" }, index);
+  assert.equal(row.isTextModel, true);
+  assert.equal(row.isNonChat, false);
+});
