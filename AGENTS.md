@@ -29,22 +29,23 @@ Never commit or push automatically. Always ask the user for explicit approval be
 
 - Get explicit permission for every commit, push, merge, or pull request; never perform one automatically.
 - Keep ordinary work commits on the working branch. Ordinary work commits do not change the version.
-- Publish only by merging the completed, tested work into the `main` worktree and pushing from there. Never push a feature or working branch in place of `main`.
+- Push to `origin` only from the `main` worktree, and only `main`. Never push a feature or working branch, and never push from any other worktree.
 
 ## Publishing
 
-Publishing happens only from the `main` branch and its worktree.
+Publishing happens only from the `main` branch and its worktree, and `main` is the only branch ever pushed to `origin`.
 
-After the user explicitly approves publishing completed and tested work from another branch:
+After the user explicitly approves publishing, run the whole sequence in this order. Do not reorder it: the working branch must carry `main`'s commits and a green test run *before* the version changes.
 
-1. Ensure the completed work is committed on the working branch. Ordinary work commits do not change the version.
-2. Increment the version by exactly one and commit that publishing change on the working branch, after obtaining explicit commit approval.
-3. Verify that the `main` worktree is clean.
-4. Merge the working branch into `main` from the `main` worktree.
-5. Run the full test suite in the `main` worktree.
-6. Ask for explicit push approval, then push `main` to `origin`.
+1. **Commit everything in the current worktree.** From the working worktree, commit all outstanding work so the tree is clean. Ordinary work commits do not change the version.
+2. **Merge `main` into the working branch**, from the working worktree, and resolve any conflicts there. The working branch must contain `main` before it is merged back into it.
+3. **Run the full test suite** in the working worktree and fix any failure before continuing.
+4. **Increment the version** by exactly one in `js/version.js` and commit that publishing change on the working branch, after obtaining explicit commit approval. A publish contains exactly one version increment, no matter how many commits it includes.
+5. **Merge the working branch into `main`** from the `main` worktree. Confirm the `main` worktree is clean before merging.
+6. **Run the full test suite in the `main` worktree.**
+7. **Ask for explicit push approval, then push `main` to `origin` from the `main` worktree.**
 
-Do not publish by pushing a feature or working branch instead of `main`.
+Never publish by pushing a feature or working branch in place of `main`, and never push from a worktree other than `main`'s.
 
 ## Live Provider Loading Tests
 

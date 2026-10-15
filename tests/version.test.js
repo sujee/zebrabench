@@ -87,5 +87,27 @@ test("repository instructions reserve version bumps for approved main-only publi
   assert.match(instructions, /Never commit or push automatically\./);
   assert.match(instructions, /explicit approval before each commit and before each push\./);
   assert.match(instructions, /Publishing happens only from the `main` branch/);
-  assert.match(instructions, /push `main` to `origin`\./i);
+  assert.match(instructions, /push `main` to `origin`/i);
+  assert.match(instructions, /Push to `origin` only from the `main` worktree/);
+
+  // The publishing sequence is ordered: sync with main and go green *before* the
+  // version changes, then merge into main and push from main's worktree.
+  const steps = [
+    "1. **Commit everything in the current worktree.**",
+    "2. **Merge `main` into the working branch**",
+    "3. **Run the full test suite** in the working worktree",
+    "4. **Increment the version**",
+    "5. **Merge the working branch into `main`**",
+    "6. **Run the full test suite in the `main` worktree.**",
+    "7. **Ask for explicit push approval, then push `main` to `origin` from the `main` worktree.**",
+  ];
+  steps.forEach((step) => {
+    assert.ok(instructions.includes(step), `AGENTS.md is missing the publishing step: ${step}`);
+  });
+  const positions = steps.map((step) => instructions.indexOf(step));
+  assert.deepEqual(
+    positions,
+    [...positions].sort((left, right) => left - right),
+    "AGENTS.md publishing steps must stay in order",
+  );
 });
