@@ -43,6 +43,31 @@ test("OpenRouter has an endpoint preset", () => {
   );
 });
 
+test("the provider menu offers OpenCode Go and OpenCode Zen", () => {
+  const values = providerMenuValues();
+  assert.ok(values.includes("opencodego"));
+  assert.ok(values.includes("opencodezen"));
+});
+
+test("OpenCode Go and OpenCode Zen have endpoint presets", () => {
+  const { endpointPresets } = loadPresets();
+
+  assert.deepEqual(
+    plain(endpointPresets.opencodego),
+    {
+      endpoint: "https://opencode.ai/inference/go/openai/v1",
+      hint: "OpenCode Go subscription OpenAI-compatible API base URL.",
+    },
+  );
+  assert.deepEqual(
+    plain(endpointPresets.opencodezen),
+    {
+      endpoint: "https://opencode.ai/inference/openai/v1",
+      hint: "OpenCode Zen (pay-as-you-go Console) OpenAI-compatible API base URL.",
+    },
+  );
+});
+
 test("every provider menu entry except Custom has an endpoint preset", () => {
   const { endpointPresets } = loadPresets();
 

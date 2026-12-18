@@ -911,6 +911,63 @@ test("toTableRow cross-references the catalog and prefers provider values", () =
   assert.equal(row.blendedPrice, ((3 * 0.6) + 1.8) / 4);
 });
 
+test("toTableRow reads a provider's own model metadata without a catalog entry", () => {
+  const loader = loadModelLoader();
+  const index = loader.buildModelReference([]);
+
+  const row = loader.toTableRow({
+    id: "deepseek-v4.1-flash",
+    name: "DeepSeek V4.1 Flash 1214",
+    type: "chat",
+    release_date: "2026-12-14",
+    modalities: { input: ["text", "image/png"], output: ["text"] },
+    limit: { context: 1_000_000, output: 384_000 },
+    cost: {
+      text: {
+        input: { price: 0.15, cache: { read: 0.003 } },
+        output: { price: 0.6 },
+      },
+    },
+  }, index);
+
+  assert.equal(row.name, "DeepSeek V4.1 Flash 1214");
+  assert.equal(row.referenceMatched, false);
+  assert.equal(row.releaseDate, "2026-12-14");
+  assert.equal(row.contextWindow, 1_000_000);
+  // `cost.text` values are already per million tokens, so they are not scaled.
+  assert.equal(row.inputPrice, 0.15);
+  assert.equal(row.cachedInputPrice, 0.003);
+  assert.equal(row.cacheWritePrice, null);
+  assert.equal(row.outputPrice, 0.6);
+  assert.equal(row.blendedPrice, ((3 * 0.15) + 0.6) / 4);
+
+  // A provider name that only repeats the id leaves the column blank.
+  const repeating = loader.toTableRow({ id: "big-pickle", name: "big-pickle" }, index);
+  assert.equal(repeating.name, null);
+
+  // An explicit per-million field wins over the nested cost block.
+  const explicit = loader.toTableRow({
+    id: "big-pickle",
+    input_price_per_million_tokens: 2,
+    cost: { text: { input: { price: 9 } } },
+  }, index);
+  assert.equal(explicit.inputPrice, 2);
+});
+
+test("toTableRow keeps a catalog name and release date over the provider's", () => {
+  const loader = loadModelLoader();
+  const index = loader.buildModelReference(CATALOG);
+
+  const row = loader.toTableRow({
+    id: "zai-org/GLM-5.3",
+    name: "GLM 5.3 (provider copy)",
+    release_date: "2026-09-01",
+  }, index);
+
+  assert.equal(row.name, "GLM-5.3");
+  assert.equal(row.releaseDate, "2026-08-18");
+});
+
 test("toTableRow falls back to the catalog context window, dates, and AA data", () => {
   const loader = loadModelLoader();
   const index = loader.buildModelReference(CATALOG);
@@ -1020,6 +1077,34 @@ test("toTableRow exposes input/output modalities and the text-model verdict", ()
   assert.deepEqual(plain(transcribe.inputModalities), ["audio"]);
   assert.deepEqual(plain(transcribe.outputModalities), ["text"]);
   assert.equal(transcribe.isTextModel, false);
+});
+
+test("enrichModels drops provider-declared non-chat endpoint types", () => {
+  const loader = loadModelLoader();
+  const empty = loader.buildModelReference([]);
+
+  // A provider that names the endpoint type is believed even when the model
+  // declares text output: OpenCode serves decision models on `systemone` and
+  // image models on `images`.
+  assert.equal(loader.isNonChatModel({ id: "jev-1.13", type: "decision" }, empty), true);
+  assert.equal(loader.isNonChatModel({
+    id: "gemini-nano-banana-3",
+    type: "image",
+    modalities: { input: ["text"], output: ["text", "image/png"] },
+  }, empty), true);
+  // A chat type and an unrecognised type change nothing.
+  assert.equal(loader.isNonChatModel({ id: "deepseek-v4.1-flash", type: "chat" }, empty), false);
+  assert.equal(loader.isNonChatModel({ id: "mystery-model", type: "text-generation" }, empty), false);
+
+  const result = loader.enrichModels([
+    { id: "deepseek-v4.1-flash", type: "chat", modalities: { input: ["text"], output: ["text"] } },
+    { id: "jev-1.13", type: "decision", modalities: { input: ["text"], output: ["text"] } },
+  ], empty);
+
+  assert.equal(result.models.length, 1);
+  assert.equal(result.skippedEmbeddings, 0);
+  assert.equal(result.skippedNonText, 1);
+  assert.deepEqual(plain(result.models.map((model) => model.modelId)), ["deepseek-v4.1-flash"]);
 });
 
 test("getParameterCount and parseParameterCount handle catalog and provider units", () => {
