@@ -128,7 +128,8 @@ To add or update a model, append an object to the JSON array in `data/models-ope
   "type": "image2text",
   "vendor": "openai",
   "aa_slug": "gpt-5-7",
-  "aa_intelligence_index": 50,
+  "AA_intelligence_index": 50,
+  "AA_index_version": "5.0.2",
   "model_id": "openai/gpt-5.7",
   "model_release_date": "2026-10-01",
   "context_window_K": 1025.390625,
@@ -143,18 +144,37 @@ To add or update a model, append an object to the JSON array in `data/models-ope
 
 - `model_id` matches the provider id or its base name after normalization (lowercase, non-alphanumerics -> `-`). Dated snapshots such as `gpt-5.7-2026-10-01` resolve to the base entry.
 - `type` drives classification: `image2text` (multimodal chat, kept), `text2text` (kept), `embedding` (filtered).
-- `model_release_date` powers "Select 5 newest"; `aa_intelligence_index` powers "Select top 5 intelligent".
+- `model_release_date` powers "Select 5 newest"; `AA_intelligence_index` powers "Select top 5 intelligent". `AA_index_version` is the version of the Artificial Analysis index that gave the value, for example `"5.0.2"`. An entry without an index has `null` in both fields.
 - `*_price_per_million_tokens` is the only price source for OpenAI, whose `/models` response has none.
 - The file must remain a JSON array.
 
 Research the values from public sources, and note which source you used so the metadata stays consistent across catalogs:
 
-- **Artificial Analysis** (https://artificialanalysis.ai/) - `aa_intelligence_index` and the `aa_slug` alias. Keep the index aligned with the AA version you read.
+- **models.dev** (https://models.dev/) - the authority for `name`, `type`, `model_release_date`, `context_window_K`, and `*_price_per_million_tokens`. Each value comes from the models.dev row of the provider of the catalog: `nebius` for the shared catalog, `openai` for the OpenAI catalog. When that provider does not list the model, the value comes from the `huggingface` row. One exception: the release date of a generic entry that refers to a newer snapshot follows Artificial Analysis.
+- **Artificial Analysis** (https://artificialanalysis.ai/) - the authority for `AA_intelligence_index` and `AA_index_version`, and the source of the `aa_slug` alias. Keep each index aligned with one Artificial Analysis index version. A generic model name (a name without a date or a version suffix) refers to the latest snapshot, as on Artificial Analysis. Keep the generic `aa_slug` of such an entry. Do not change it to the slug of a dated release.
 - **Hugging Face** (https://huggingface.co/) - `huggingface_url` and `param_count_B`, plus architecture and context details from the model card.
-- **models.dev** (https://models.dev/) - cross-reference for `context_window_K`, pricing, and release dates.
-- **Provider docs and pricing pages** (for example OpenAI's pricing page) - authoritative `*_price_per_million_tokens` and `model_release_date`.
+- **Provider docs and pricing pages** (for example OpenAI's pricing page) - confirm a price or a release date when models.dev has no row for the model.
 - **Provider `/models` output** - the source of truth for which ids exist; use the live loading test above to see what is missing or unmatched.
 
 This matches the shared catalog's collection note in `dev-notes.md` ("multiple sources: models.dev, Artificial Analysis, Hugging Face").
 
-Find drift with the live loading test above: unmatched models show `-` in the table and are absent from the matched count. Validate with `node --test tests/*.test.js`; the unit tests use their own fixtures, so catalog edits do not require test changes.
+Find drift with the live loading test above: unmatched models show `-` in the table and are absent from the matched count. Validate with `node --test tests/*.test.js`; the unit tests use their own fixtures, so catalog edits do not require test changes. Two tests read the shipped catalogs. When a value of a shipped catalog changes, update these tests to the new value.
+
+### Catalog Cross-Check
+
+`tools/catalog-check.js` compares the catalogs with cached copies of models.dev and Artificial Analysis. `--write` writes the values of the authorities into the catalogs. `dev-notes.md` has the full procedure ("Model Catalog Update").
+
+```bash
+node tools/catalog-check.js            # use the cached sources (7 days)
+node tools/catalog-check.js --refresh  # ask the servers for changes first
+node tools/catalog-check.js --json     # full report as JSON
+node tools/catalog-check.js --write    # write the values of the authorities
+node tools/catalog-check.js --add ID   # add one model of the provider to its catalog
+```
+
+- The cache is in `workspace/cache/`. Git ignores the `workspace/` directory. Each worktree downloads the sources one time.
+- Run the cross-check before you change a catalog. Run it again after the change.
+- `--write` changes only the values that an authority gives. It does not add a model and does not remove a model. It does not change `vendor`, `huggingface_url`, or `param_count_B`. Change these fields by hand. Confirm each value against the source that this file names for the field.
+- `--add` builds a new entry from the sources of this file. The models.dev row of the provider gives `name`, `type`, `model_release_date`, `context_window_K`, `model_id`, and the four price fields of the OpenAI catalog. Artificial Analysis gives `aa_slug`, `AA_intelligence_index`, and `AA_index_version`. Hugging Face gives `huggingface_url` and `param_count_B`.
+- When Artificial Analysis has no model with the exact name, `--add` writes no `aa_slug`, no index, and no version. This happens when only the start of the name matches, or when there is no model at all. The script prints a warning. When Hugging Face has no public data for the model, it prints a warning too. Confirm the model page on Hugging Face, then set the two values by hand.
+- `AA_intelligence_index` changes when Artificial Analysis changes its index. `--write` aligns each entry in one run. Thus each entry has an index from the same Artificial Analysis index version. Write the index version and the snapshot time of the report in the commit message.

@@ -231,7 +231,7 @@ function buildModelReference(entries) {
   }
 
   entries.forEach((entry) => {
-    const score = toNumber(entry.aa_intelligence_index);
+    const score = toNumber(entry.AA_intelligence_index);
     const paramCountBillions = toNumber(entry.param_count_B);
     const contextWindow = toNumber(entry.context_window_K) != null
       ? toNumber(entry.context_window_K) * 1024
