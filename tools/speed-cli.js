@@ -105,13 +105,22 @@ function readEnvKey(name) {
   return null;
 }
 
+// One OpenCode account key serves both the Go subscription and the
+// pay-as-you-go Console, so both providers read the shared key.
+const PROVIDER_KEY_ENV_ALIASES = {
+  opencodego: "OPENCODE_API_KEY",
+  opencodezen: "OPENCODE_API_KEY",
+};
+
 function inferKeyEnv(endpoint, provider) {
   if (provider && provider !== "custom") {
-    return `${provider.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}_API_KEY`;
+    return PROVIDER_KEY_ENV_ALIASES[provider]
+      ?? `${provider.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}_API_KEY`;
   }
   const host = (() => {
     try { return new URL(endpoint).hostname; } catch { return ""; }
   })();
+  if (host.endsWith("opencode.ai")) return "OPENCODE_API_KEY";
   if (host.endsWith("api.ifm.ai")) return "IFM_API_KEY";
   if (host.endsWith("api.openai.com")) return "OPENAI_API_KEY";
   if (host.endsWith("tokenfactory.nebius.com")) return "NEBIUS_API_KEY";
