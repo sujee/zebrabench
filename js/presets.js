@@ -38,6 +38,10 @@ const endpointPresets = {
     endpoint: "http://localhost:1234/v1",
     hint: "Local LM Studio OpenAI-compatible API base URL.",
   },
+  openrouter: {
+    endpoint: "https://openrouter.ai/api/v1",
+    hint: "OpenRouter OpenAI-compatible API base URL.",
+  },
 };
 
 // Shared option defaults for every benchmark test. A `null` value means the
