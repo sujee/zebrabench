@@ -123,7 +123,7 @@ const CATALOG = [
     type: "text2text",
     vendor: "zai-org",
     aa_slug: "glm-5-3",
-    aa_intelligence_index: 45,
+    AA_intelligence_index: 45,
     model_id: "zai-org/GLM-5.3",
     model_release_date: "2026-08-18",
     context_window_K: 1024,
@@ -135,7 +135,7 @@ const CATALOG = [
     type: "text2text",
     vendor: "deepseek",
     aa_slug: "deepseek-v4-pro",
-    aa_intelligence_index: 36,
+    AA_intelligence_index: 36,
     model_id: "deepseek-ai/DeepSeek-V4-Pro-0813",
     model_release_date: "2026-08-13",
     context_window_K: 1024,
@@ -147,7 +147,7 @@ const CATALOG = [
     type: "text2text",
     vendor: "deepseek",
     aa_slug: "deepseek-v4-pro-0424",
-    aa_intelligence_index: 31,
+    AA_intelligence_index: 31,
     model_id: "deepseek-ai/DeepSeek-V4-Pro",
     model_release_date: "2026-04-24",
     context_window_K: 1024,
@@ -159,7 +159,7 @@ const CATALOG = [
     type: "text2text",
     vendor: "nvidia",
     aa_slug: "nemotron-3-5-lightning",
-    aa_intelligence_index: 14,
+    AA_intelligence_index: 14,
     model_id: "nvidia/Nemotron-3_5-Lightning",
     model_release_date: "2026-08-11",
     context_window_K: 1024,
@@ -171,7 +171,7 @@ const CATALOG = [
     type: "embedding",
     vendor: "Qwen",
     aa_slug: null,
-    aa_intelligence_index: null,
+    AA_intelligence_index: null,
     model_id: "Qwen/Qwen3-Embedding-8B",
     model_release_date: "2025-06-05",
     context_window_K: 40,
@@ -434,7 +434,7 @@ const PROVIDER_CATALOG = [
     type: "image2text",
     vendor: "openai",
     aa_slug: "gpt-6-astra",
-    aa_intelligence_index: 53,
+    AA_intelligence_index: 53,
     model_id: "openai/gpt-6-astra",
     model_release_date: "2026-09-04",
     context_window_K: 1025.390625,
@@ -1159,9 +1159,10 @@ test("the shipped catalog resolves real provider model ids and slugs", () => {
   assert.equal(glm.name, "GLM-5.3");
 
   // An aa_slug that does not collide with another entry is a usable alias.
+  // The name is the name of the models.dev row (tools/catalog-check.js --write).
   const pro = loader.findModelReference("deepseek-v4-pro-0424", index);
   assert.ok(pro, "deepseek-v4-pro-0424 should resolve from the shipped catalog");
-  assert.equal(pro.name, "DeepSeek-V4-Pro");
+  assert.equal(pro.name, "DeepSeek V4 Pro");
 });
 
 test("the shipped catalog resolves IFM K2 Horizon and Jais 3 ids", () => {
@@ -1176,7 +1177,8 @@ test("the shipped catalog resolves IFM K2 Horizon and Jais 3 ids", () => {
 
   const flagship = loader.findModelReference("IFM/K2-Horizon-375B-A23B", index);
   assert.equal(flagship.name, "K2 Horizon 375B-A23B");
-  assert.equal(flagship.aaIndex, 31);
+  // The index is the index of Artificial Analysis snapshot 5.0.2.
+  assert.equal(flagship.aaIndex, 18);
   assert.equal(flagship.releaseDate, "2026-09-03");
   assert.equal(flagship.contextWindow, 512 * 1024);
   assert.equal(flagship.paramCount, 375 * 1_000_000_000);

@@ -28,3 +28,6 @@ Thumbs.db
 *.log
 tmp/
 .worktrees/
+
+# Local workspace (holds the model catalog source cache of tools/catalog-sources.js)
+workspace/
