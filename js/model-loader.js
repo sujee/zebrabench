@@ -55,20 +55,24 @@ async function fetchProviderModels(endpoint, provider, apiKey) {
 function toTableRow(model, modelReference) {
   const modelId = model.id ?? model.model_id ?? model.name;
   const reference = findModelReference(modelId, modelReference);
+  // OpenCode-style `cost.text` block. Every value in it is already per million
+  // tokens, so it joins the explicit per-million fields instead of the
+  // ambiguous `pricing` block handled by the per-token heuristic.
+  const declaredCost = model.cost?.text ?? {};
   const providerInputPrice = getPricePerMillion(
-    model.input_price_per_million_tokens,
+    model.input_price_per_million_tokens ?? declaredCost.input?.price,
     model.pricing?.prompt ?? model.pricing?.input,
   );
   const providerOutputPrice = getPricePerMillion(
-    model.output_price_per_million_tokens,
+    model.output_price_per_million_tokens ?? declaredCost.output?.price,
     model.pricing?.completion ?? model.pricing?.output,
   );
   const providerCachedInputPrice = getPricePerMillion(
-    model.cached_input_price_per_million_tokens,
+    model.cached_input_price_per_million_tokens ?? declaredCost.input?.cache?.read,
     model.pricing?.cached_input ?? model.pricing?.cache_read,
   );
   const providerCacheWritePrice = getPricePerMillion(
-    model.cache_write_price_per_million_tokens,
+    model.cache_write_price_per_million_tokens ?? declaredCost.input?.cache?.write,
     model.pricing?.cache_write,
   );
   // The provider's own prices win; otherwise fall back to the catalog so
@@ -82,19 +86,23 @@ function toTableRow(model, modelReference) {
 
   return {
     modelId,
-    name: reference?.name ?? null,
+    name: reference?.name ?? providerDisplayName(model),
     referenceMatched: reference != null,
     isEmbedding: isEmbeddingModel(model, reference),
     isNonChat: isNonChatModel(model, reference),
     inputModalities: modalities.input,
     outputModalities: modalities.output,
     isTextModel: modalities.input.includes("text") && modalities.output.includes("text"),
-    releaseDate: normalizeReleaseDate(reference?.releaseDate),
+    // The catalog is the authority for the release date; a provider that
+    // publishes its own `release_date` fills the column when the catalog has no
+    // entry for the model.
+    releaseDate: normalizeReleaseDate(reference?.releaseDate) ?? normalizeReleaseDate(model.release_date),
     aaIndex: reference?.aaIndex ?? null,
     contextWindow: toNumber(
       model.context_length
         ?? model.context_window
         ?? model.max_model_len
+        ?? model.limit?.context
         ?? (model.metadata?.context_window_k != null
           ? Number(model.metadata.context_window_k) * 1024
           : null)
@@ -109,6 +117,16 @@ function toTableRow(model, modelReference) {
       ? ((3 * inputPrice) + outputPrice) / 4
       : null,
   };
+}
+
+// A provider's own display name, when it publishes one. Providers that only
+// repeat the id in `name` keep the blank column, because the id already shows
+// in the table.
+function providerDisplayName(model) {
+  if (typeof model.name !== "string") return null;
+  const name = model.name.trim();
+  if (!name || name === model.id || name === model.model_id) return null;
+  return name;
 }
 
 // Cross-references the returned provider models against the catalog and
@@ -355,16 +373,33 @@ const NON_CHAT_REFERENCE_TYPES = new Set([
   "moderation",
 ]);
 
+// Provider endpoint types that cannot serve chat/completions. These name the
+// endpoint the model is served on, so a provider that declares one is believed
+// over the modality guess: OpenCode serves decision models on `systemone` and
+// image models on `images`, but both declare text as an input modality.
+const NON_CHAT_PROVIDER_TYPES = new Set([
+  ...NON_CHAT_REFERENCE_TYPES,
+  "decision",
+  "realtime",
+  "live",
+]);
+
 // Known non-chat endpoints (embeddings, audio, image, TTS, transcription,
 // realtime, moderation, and legacy completions) cannot serve chat/completions.
 // This id/type blacklist complements the modality classifier in
 // getModelModalities: modality decides text-in/text-out, while the blacklist
 // also drops models that look text-to-text but target another endpoint (legacy
 // completions such as babbage/davinci, or realtime/audio models).
+// Providers that publish an endpoint type on the model (OpenCode writes
+// `"type": "decision"` or `"type": "image"`) are believed over the modality
+// guess, because the type names the endpoint the model is served on.
 // Embeddings are excluded here and reported through isEmbeddingModel so the two
 // counts stay separate.
 function isNonChatModel(model, reference) {
   if (isEmbeddingModel(model, reference)) return false;
+
+  const declaredType = model.type ?? model.model_type;
+  if (declaredType != null && NON_CHAT_PROVIDER_TYPES.has(String(declaredType).toLowerCase())) return true;
 
   const idFields = [model.id, model.model_id, model.name];
   const idPattern = /(^|[^a-z])(embedding|embeddings|embed|tts|whisper|transcri[a-z]*|diariz[a-z]*|dall-e|dalle|sora|moderation|re-?rank[a-z]*|realtime|speech|audio|image|diffusion|babbage|davinci|curie|gpt-live)([^a-z]|$)/i;
