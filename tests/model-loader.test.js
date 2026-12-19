@@ -1177,8 +1177,9 @@ test("the shipped catalog resolves IFM K2 Horizon and Jais 3 ids", () => {
 
   const flagship = loader.findModelReference("IFM/K2-Horizon-375B-A23B", index);
   assert.equal(flagship.name, "K2 Horizon 375B-A23B");
-  // The index is the index of Artificial Analysis snapshot 5.0.2.
-  assert.equal(flagship.aaIndex, 18);
+  // Artificial Analysis publishes no index for this model (its page shows
+  // N/A), so the shipped catalog has null in both index fields.
+  assert.equal(flagship.aaIndex, null);
   assert.equal(flagship.releaseDate, "2026-09-03");
   assert.equal(flagship.contextWindow, 512 * 1024);
   assert.equal(flagship.paramCount, 375 * 1_000_000_000);

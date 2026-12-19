@@ -49,6 +49,8 @@ Models meta data is in : [data/models-generic.json](data/models-generic.json), f
 
 ## Model Catalog Update
 
+[models-refresh-process.md](models-refresh-process.md) is the step-by-step runbook for a refresh. This section is the reference of the tool: the sources, the rules, the options, and the statuses.
+
 The catalogs in `data/` get their values from public sources. These values change: a provider changes a price, Artificial Analysis changes an index, a provider adds a model. `tools/catalog-check.js` compares the catalogs with cached copies of the sources and prints every value that differs or is missing. Without an option, the script does not change the catalogs. With `--write`, the script writes the values of the authorities into the catalogs.
 
 ### Sources
@@ -94,18 +96,7 @@ node tools/catalog-sources.js --refresh   # ask the servers for changes
 
 ### Procedure
 
-1. Run `node tools/catalog-check.js`.
-2. Read the section "Findings". Each line shows one value of the catalog and the value of the source.
-3. Read the list "Chat models that models.dev lists for `<provider>` and that no catalog entry has". Each line shows the Artificial Analysis index of the model.
-4. Add each model that the provider offers and that you want in the catalog. Run `node tools/catalog-check.js --add <model id>`. See "Add a model".
-5. Run `node tools/catalog-check.js --write`. The script writes the values of models.dev and of Artificial Analysis into the catalogs, and it lists each value that it changed.
-6. Read the changes with `git diff`.
-7. Change the other fields by hand. These fields are `vendor`, `huggingface_url`, and `param_count_B` of an entry that `--add` did not write. Check each value against the source that `AGENTS.md` names for that field ("Provider Model Catalogs").
-8. Read the list "Catalog entries that models.dev does not list for `<provider>`". Check each model that you want to remove with the live loading test in `AGENTS.md`. models.dev is not the provider.
-9. Run `node tools/catalog-check.js` again. The last line must show "Values that --write changes: 0". A finding that stays is a value that you must change by hand or a difference between the two sources.
-10. Run the live loading test in `AGENTS.md` against each changed provider.
-11. Run `node --test tests/*.test.js`.
-12. Ask for approval before you commit. Write the index version and the snapshot time of the report in the commit message.
+The runbook is "Procedure" in [models-refresh-process.md](models-refresh-process.md). It gives each step, the expected output of each step, and the pitfalls.
 
 ### Add a model
 

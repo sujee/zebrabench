@@ -160,21 +160,8 @@ This matches the shared catalog's collection note in `dev-notes.md` ("multiple s
 
 Find drift with the live loading test above: unmatched models show `-` in the table and are absent from the matched count. Validate with `node --test tests/*.test.js`; the unit tests use their own fixtures, so catalog edits do not require test changes. Two tests read the shipped catalogs. When a value of a shipped catalog changes, update these tests to the new value.
 
-### Catalog Cross-Check
+### Catalog Refresh
 
-`tools/catalog-check.js` compares the catalogs with cached copies of models.dev and Artificial Analysis. `--write` writes the values of the authorities into the catalogs. `dev-notes.md` has the full procedure ("Model Catalog Update").
+`tools/catalog-check.js` compares the catalogs with cached copies of models.dev and Artificial Analysis, and writes the values of the authorities. [models-refresh-process.md](models-refresh-process.md) is the procedure: refresh the sources, read the report, add a missing model, write the values, and verify. Follow it before you change a catalog. The authorities of the fields are in the list above.
 
-```bash
-node tools/catalog-check.js            # use the cached sources (7 days)
-node tools/catalog-check.js --refresh  # ask the servers for changes first
-node tools/catalog-check.js --json     # full report as JSON
-node tools/catalog-check.js --write    # write the values of the authorities
-node tools/catalog-check.js --add ID   # add one model of the provider to its catalog
-```
-
-- The cache is in `workspace/cache/`. Git ignores the `workspace/` directory. Each worktree downloads the sources one time.
-- Run the cross-check before you change a catalog. Run it again after the change.
-- `--write` changes only the values that an authority gives. It does not add a model and does not remove a model. It does not change `vendor`, `huggingface_url`, or `param_count_B`. Change these fields by hand. Confirm each value against the source that this file names for the field.
-- `--add` builds a new entry from the sources of this file. The models.dev row of the provider gives `name`, `type`, `model_release_date`, `context_window_K`, `model_id`, and the four price fields of the OpenAI catalog. Artificial Analysis gives `aa_slug`, `AA_intelligence_index`, and `AA_index_version`. Hugging Face gives `huggingface_url` and `param_count_B`.
-- When Artificial Analysis has no model with the exact name, `--add` writes no `aa_slug`, no index, and no version. This happens when only the start of the name matches, or when there is no model at all. The script prints a warning. When Hugging Face has no public data for the model, it prints a warning too. Confirm the model page on Hugging Face, then set the two values by hand.
-- `AA_intelligence_index` changes when Artificial Analysis changes its index. `--write` aligns each entry in one run. Thus each entry has an index from the same Artificial Analysis index version. Write the index version and the snapshot time of the report in the commit message.
+The request "update models" or "refresh models" means: run that procedure.

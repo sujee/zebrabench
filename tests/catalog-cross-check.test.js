@@ -248,11 +248,14 @@ test("writeCatalogs puts the catalog back in the order of its dates when no valu
     { name: "GLM-5.3", type: "text2text", vendor: "zai-org", aa_slug: "glm-5-3", [AA_INDEX_FIELD]: 32, [AA_VERSION_FIELD]: "5.0.2", model_id: "zai-org/GLM-5.3", model_release_date: "2026-08-14", context_window_K: 1024, huggingface_url: null, param_count_B: 753 },
     { name: "DeepSeek V4.1 Flash", type: "image2text", vendor: "deepseek", aa_slug: "deepseek-v4-1-flash", [AA_INDEX_FIELD]: 41, [AA_VERSION_FIELD]: "5.0.2", model_id: "deepseek-ai/DeepSeek-V4.1-Flash", model_release_date: "2026-12-14", context_window_K: 1024, huggingface_url: null, param_count_B: 552 },
   ]);
+  // The test has its own empty cache, so a copy of a real model page in the
+  // cache of the project cannot answer for the slugs of the entries.
+  const cache = makeCache();
   try {
     const sources = { modelsDev: { data: [] }, artificialAnalysis: { data: [], indexVersion: "5.0.2" }, artificialAnalysisModelList: { data: [] } };
     // Artificial Analysis has no page for the slugs of the entries.
     const notFound = async () => new Response("not found", { status: 404 });
-    const written = await runWrite(root, sources, { fetchImpl: notFound });
+    const written = await runWrite(root, sources, { fetchImpl: notFound, cacheDir: cache.dir });
 
     assert.deepEqual(written[0].changes, [], "no value changes");
     assert.equal(written[0].written, true, "the file is written because an entry moved");
@@ -260,6 +263,7 @@ test("writeCatalogs puts the catalog back in the order of its dates when no valu
     assert.deepEqual(catalog.map((item) => item.model_id), ["deepseek-ai/DeepSeek-V4.1-Flash", "zai-org/GLM-5.3"]);
   } finally {
     cleanup();
+    cache.cleanup();
   }
 });
 

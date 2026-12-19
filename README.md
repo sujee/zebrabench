@@ -36,3 +36,21 @@ Enter your endpoint URL and API key, load the available models, select the model
 ## Dev Notes
 
 [dev-notes.md](dev-notes.md)
+
+## Updating the model catalog
+
+The model metadata in `data/` comes from public sources, and it changes often.
+
+To update it, tell the coding agent:
+
+```
+update models
+```
+
+Or:
+
+```
+refresh models
+```
+
+Either message is the full instruction. The agent follows [models-refresh-process.md](models-refresh-process.md). It downloads the current sources, reads the differences, writes the values, runs the tests, and asks for approval before it commits.
