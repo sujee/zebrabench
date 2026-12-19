@@ -269,6 +269,9 @@ test("writeCatalogs puts the catalog back in the order of its dates when no valu
 
 test("writeCatalogs does not write a file that is not in the catalog format", async () => {
   const { root, cleanup } = makeRoot();
+  // The test has its own empty cache, so the cache of the project cannot
+  // answer for a model page.
+  const cache = makeCache();
   try {
     const filePath = path.join(root, "data/models-generic.json");
     const indented = `${JSON.stringify([
@@ -281,17 +284,21 @@ test("writeCatalogs does not write a file that is not in the catalog format", as
     };
 
     await assert.rejects(
-      () => runWrite(root, sources, { fetchImpl: noNetwork }),
+      () => runWrite(root, sources, { fetchImpl: noNetwork, cacheDir: cache.dir }),
       /data\/models-generic\.json is not in the catalog format/,
     );
     assert.equal(fs.readFileSync(filePath, "utf8"), indented, "the file is not changed");
   } finally {
     cleanup();
+    cache.cleanup();
   }
 });
 
 test("writeCatalogs stops when the Artificial Analysis index version is unknown", async () => {
   const { root, cleanup } = makeRoot();
+  // The test has its own empty cache, so the cache of the project cannot
+  // answer for a model page.
+  const cache = makeCache();
   try {
     const filePath = path.join(root, "data/models-generic.json");
     const original = `${JSON.stringify([
@@ -304,12 +311,13 @@ test("writeCatalogs stops when the Artificial Analysis index version is unknown"
     };
 
     await assert.rejects(
-      () => runWrite(root, sources, { fetchImpl: noNetwork }),
+      () => runWrite(root, sources, { fetchImpl: noNetwork, cacheDir: cache.dir }),
       /index version/,
     );
     assert.equal(fs.readFileSync(filePath, "utf8"), original, "the file is not changed");
   } finally {
     cleanup();
+    cache.cleanup();
   }
 });
 

@@ -1154,15 +1154,15 @@ test("the shipped catalog resolves real provider model ids and slugs", () => {
   const entries = JSON.parse(fs.readFileSync(path.join(projectRoot, "data", "models-generic.json"), "utf8"));
   const index = loader.buildModelReference(entries);
 
-  const glm = loader.findModelReference("zai-org/GLM-5.3", index);
-  assert.ok(glm, "zai-org/GLM-5.3 should resolve from the shipped catalog");
-  assert.equal(glm.name, "GLM-5.3");
+  const glm = loader.findModelReference("zai-org/GLM-5.4", index);
+  assert.ok(glm, "zai-org/GLM-5.4 should resolve from the shipped catalog");
+  assert.equal(glm.name, "GLM-5.4");
 
   // An aa_slug that does not collide with another entry is a usable alias.
   // The name is the name of the models.dev row (tools/catalog-check.js --write).
-  const pro = loader.findModelReference("deepseek-v4-pro-0424", index);
-  assert.ok(pro, "deepseek-v4-pro-0424 should resolve from the shipped catalog");
-  assert.equal(pro.name, "DeepSeek V4 Pro");
+  const inkling = loader.findModelReference("inkling-2-small", index);
+  assert.ok(inkling, "inkling-2-small should resolve from the shipped catalog");
+  assert.equal(inkling.name, "Inkling 2 Small");
 });
 
 test("the shipped catalog resolves IFM K2 Horizon and Jais 3 ids", () => {

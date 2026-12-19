@@ -15,16 +15,13 @@ rules) is "Model Catalog Update" in `dev-notes.md`.
 
 ## Scope
 
-Two files change: `data/models-generic.json` (Nebius Token Factory and the
+The catalog files are `data/models-generic.json` (Nebius Token Factory and the
 shared models) and `data/models-openai.json` (OpenAI models). Each file is a
-JSON array in the order of the release dates, newest first.
+JSON array in the order of the release dates, newest first. A refresh also
+changes the documentation and the tests, so expect more than two files in the
+commit.
 
-| Field | Authority |
-|---|---|
-| `name`, `type`, `model_release_date`, `context_window_K`, the price fields | models.dev, from the row of the provider of the catalog (`nebius` or `openai`), then the `huggingface` row |
-| `AA_intelligence_index`, `AA_index_version`, `aa_slug` | Artificial Analysis |
-| `huggingface_url`, `param_count_B` | Hugging Face |
-
+The authority of each field is in `AGENTS.md` ("Provider Model Catalogs").
 `tools/catalog-check.js` writes only the values of these authorities.
 `vendor`, `huggingface_url`, and `param_count_B` change by hand.
 
@@ -48,12 +45,12 @@ its own cache in `workspace/cache/`. Git ignores that directory.
    ```
 
    The output gives the download time, the row count, and the hash of each
-   source. Record the time. The next step shows the index version.
+   source. Record the time.
 
 3. **Read the current catalog version.**
 
    ```bash
-   grep -o '"AA_index_version": "[^"]*"' data/models-*.json | sort | uniq -c
+   grep -ho '"AA_index_version": "[^"]*"' data/models-*.json | sort | uniq -c
    ```
 
    One version only. A second version is an error: the entries of the two
@@ -72,8 +69,8 @@ its own cache in `workspace/cache/`. Git ignores that directory.
    - `Findings`: each value that differs from its source.
    - `Chat models that models.dev lists for <provider> and that no catalog entry has`.
    - `Catalog entries that models.dev does not list for <provider>`.
-   - The last line: `Values that --write changes: <n> in <m> entries`, and
-     the count for each field.
+   - The line `Values that --write changes: <n> in <m> entries`. The line
+     after it gives the count for each field.
 
 5. **Decide the scope of the change.** The last line names each field that
    the tool will change.
@@ -115,16 +112,23 @@ its own cache in `workspace/cache/`. Git ignores that directory.
    Check each entry that loses an index. Read the next section.
 
 9. **Confirm each new `null` index.** Artificial Analysis publishes no index
-   for some models. Before you accept a `null`, open the model page and read
-   the Intelligence part:
+   for some models. Before you accept a `null`, check the source that the
+   report names for the entry.
 
-   ```
-   https://artificialanalysis.ai/models/<slug>
-   ```
+   - A leaderboard model: open the leaderboard and read the Intelligence
+     column of the row. The column shows `--` for a model without an index.
+   - A model page model (the report writes `(model page)`): open
+     `https://artificialanalysis.ai/models/<slug>`. The page shows `N/A`
+     above `Artificial Analysis Intelligence Index`.
 
-   The page shows `N/A` above `Artificial Analysis Intelligence Index` when
-   the model has no index. A page that shows a number is a mismatch between
-   the page and the tool. Stop and report it.
+   A `null` is correct when the source shows no index. A source that shows a
+   number is a mismatch between the source and the tool. Stop and report it.
+   Never put back a value from the previous index version.
+
+   The tool does not read the model page of a leaderboard model that has no
+   index. Thus open the page of at least two leaderboard `null` entries. A
+   page that shows a number while the leaderboard row shows `--` is a risk to
+   report before you write the catalogs.
 
 10. **Verify the result.**
 
@@ -142,10 +146,12 @@ its own cache in `workspace/cache/`. Git ignores that directory.
     node --test tests/*.test.js
     ```
 
-    Two tests read the shipped catalogs and assert a value from them:
-    `tests/model-loader.test.js` ("the shipped catalog resolves ..."). Update
-    the asserted value when a value of a shipped catalog changes. Do not
-    weaken the test to a count.
+    `tests/model-loader.test.js` asserts values from the shipped catalogs
+    ("the shipped catalog resolves ..."). Update the asserted value when a
+    shipped value changes. Do not weaken the test to a count.
+    `tests/model-catalog.test.js` reads the same files, but it asserts the
+    shape and the null consistency of the entries, so it needs no change when
+    only a value changes.
 
 12. **Run the live loading test** in `AGENTS.md` against each changed
     provider. This test needs `.env`. A linked worktree has no `.env` file, so
@@ -161,8 +167,10 @@ its own cache in `workspace/cache/`. Git ignores that directory.
     - the index version, before and after
     - the count of entries with a changed index
     - the count of entries with a changed version
-    - each entry that lost its index, with the reason (`N/A` on the model page,
-      or a deprecated model)
+    - each entry that lost its index, with its source (a leaderboard row with
+      `--`, or a deprecated model page that shows `N/A`)
+    - the entries that Artificial Analysis does not list, and the `aa_slug`
+      that two entries share, when the refresh found one
     - the result of the test suite
     - the live loading test, or the reason that it did not run
 
@@ -179,7 +187,7 @@ version is a new scale, not a change of the model.
 An entry can lose its index. This happens in two cases:
 
 - Artificial Analysis did not evaluate the model under the new version. The
-  model page shows `N/A`.
+  leaderboard row shows `--` in the Intelligence column.
 - Artificial Analysis no longer lists the model on the leaderboard. The page
   of a deprecated model shows `N/A`.
 
@@ -187,8 +195,40 @@ The catalog then has `null` in `AA_intelligence_index` and `null` in
 `AA_index_version`. The selection "Select top 5 intelligent" uses only the
 entries with an index.
 
-An example of the version 5.1 update: 34 entries got a new index and a new
-version, and 22 entries lost their index. All 22 model pages showed `N/A`.
+During a rebase, many leaderboard rows have no index. In the version 5.1
+rollout, 173 of the 214 models on the leaderboard had no index. A `null` is
+the expected state at that time. It is not an error.
+
+An example of the version 5.1 update of these catalogs: 34 entries changed.
+12 got a new index and a new version. 22 lost the index. 10 of the 22 are
+deprecated models, which the tool reads from the model page. The other 12 are
+models that the leaderboard lists without an index.
+
+## Retire a model
+
+A catalog entry gives metadata only. It does not give the model. When a
+provider still serves a retired id, the app still lists that id, and the
+benchmarks still run. The metadata columns show `-`.
+
+Retire an entry only when both conditions are true:
+
+- Artificial Analysis marks the model deprecated. Its model page shows `N/A`.
+- The provider of the catalog does not list the model. Read the models.dev
+  row: `nebius` for the shared catalog, `openai` for the OpenAI catalog.
+
+Do not retire an entry that the provider row still lists, also when
+Artificial Analysis marks it deprecated. Artificial Analysis retires a model
+from its leaderboard. The provider can still serve the model.
+
+Keep an entry of the OpenAI catalog when the id is an alias that OpenAI
+serves, also when models.dev has no row for it.
+
+`--add` does not put a removed model back. Restore it from git, or build the
+entry again.
+
+After a removal, run `node --test tests/*.test.js`. A test that asserts a
+removed id must move to a model that stays. Write the removed ids in the
+commit message.
 
 ## Pitfalls
 
@@ -197,9 +237,6 @@ version, and 22 entries lost their index. All 22 model pages showed `N/A`.
   page then answers for a fixture, and the test fails after a real refresh.
   A test that injects a fetch must also pass its own empty cache directory
   (`makeCache()`).
-- **The two catalog tests protect shipped values.** A refresh that changes a
-  value in a shipped catalog must change the asserted value in
-  `tests/model-loader.test.js` in the same commit.
 - **The cache is per worktree.** Run `--refresh` in a new worktree. A cached
   copy is used for 7 days.
 - **The leaderboard page is not an API.** Artificial Analysis can change its
